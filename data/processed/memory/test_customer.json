@@ -1,0 +1,17 @@
+[
+    {
+        "role": "user",
+        "content": "My order ORD001627 arrived late.",
+        "timestamp": "2026-12-20T17:59:26.754544"
+    },
+    {
+        "role": "assistant",
+        "content": "I can check the delivery details for you.",
+        "timestamp": "2026-12-20T17:59:26.760459"
+    },
+    {
+        "role": "user",
+        "content": "What is the refund risk for this order?",
+        "timestamp": "2026-12-20T17:59:26.765918"
+    }
+]

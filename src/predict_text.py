@@ -13,8 +13,6 @@ device = torch.device(
     "cuda" if torch.cuda.is_available() else "cpu"
 )
 
-print("Using device:", device)
-
 
 # ==========================================
 # STEP 2: DEFINE NEURAL NETWORK
@@ -43,132 +41,115 @@ class TicketMLP(nn.Module):
 
 
 # ==========================================
-# STEP 3: LOAD TRAINED MODEL
+# STEP 3: LOAD MODEL AND EMBEDDING MODEL
 # ==========================================
 
-checkpoint = torch.load(
-    "models/ticket_mlp_v1.pt",
-    map_location=device
-)
-
-class_names = checkpoint["classes"]
-
-model = TicketMLP(
-    input_dim=checkpoint["input_dim"],
-    num_classes=checkpoint["num_classes"]
-).to(device)
-
-model.load_state_dict(
-    checkpoint["model_state_dict"]
-)
-
-model.eval()
-
-print("Trained model loaded successfully.")
+model = None
+class_names = None
+embedding_model = None
 
 
-# ==========================================
-# STEP 4: LOAD SENTENCE TRANSFORMER
-# ==========================================
+def load_ticket_model():
 
-embedding_model = SentenceTransformer(
-    "sentence-transformers/all-MiniLM-L6-v2"
-)
+    global model, class_names, embedding_model
 
+    if model is not None:
+        return
 
-# ==========================================
-# STEP 5: DEFINE NEW CUSTOMER TICKETS
-# ==========================================
-
-new_tickets = [
-
-    "My refund has not arrived in my bank account.",
-
-    "My food arrived cold and the taste was terrible.",
-
-    "My delivery is running two hours late.",
-
-    "I was charged twice for the same order.",
-
-    "I cannot log into my Swiggy account.",
-
-    "I ordered chicken but received paneer instead."
-
-]
-
-
-# ==========================================
-# STEP 6: CLEAN CUSTOMER TEXT
-# ==========================================
-
-cleaned_tickets = [
-
-    " ".join(clean_text(str(ticket)))
-
-    for ticket in new_tickets
-
-]
-
-
-# ==========================================
-# STEP 7: GENERATE SENTENCE EMBEDDINGS
-# ==========================================
-
-embeddings = embedding_model.encode(
-    cleaned_tickets,
-    convert_to_numpy=True
-)
-
-
-# ==========================================
-# STEP 8: CONVERT TO PYTORCH TENSOR
-# ==========================================
-
-ticket_tensor = torch.tensor(
-    embeddings,
-    dtype=torch.float32
-).to(device)
-
-
-# ==========================================
-# STEP 9: PREDICT TICKET CATEGORIES
-# ==========================================
-
-with torch.no_grad():
-
-    outputs = model(ticket_tensor)
-
-    probabilities = torch.softmax(
-        outputs,
-        dim=1
+    checkpoint = torch.load(
+        "models/ticket_mlp_v1.pt",
+        map_location=device
     )
 
-    predicted_indices = torch.argmax(
-        probabilities,
-        dim=1
-    ).cpu().numpy()
+    class_names = checkpoint["classes"]
 
-    confidence_scores = probabilities.max(
-        dim=1
-    ).values.cpu().numpy()
+    model = TicketMLP(
+        input_dim=checkpoint["input_dim"],
+        num_classes=checkpoint["num_classes"]
+    ).to(device)
+
+    model.load_state_dict(
+        checkpoint["model_state_dict"]
+    )
+
+    model.eval()
+
+    embedding_model = SentenceTransformer(
+        "sentence-transformers/all-MiniLM-L6-v2"
+    )
+
+    print("Ticket classification model loaded successfully.")
 
 
 # ==========================================
-# STEP 10: DISPLAY PREDICTIONS
+# STEP 4: PREDICT TICKET CATEGORY
 # ==========================================
 
-print("\n========== TICKET PREDICTIONS ==========")
+def predict_ticket_category(ticket_text):
 
-for ticket, index, confidence in zip(
-    new_tickets,
-    predicted_indices,
-    confidence_scores
-):
+    load_ticket_model()
 
-    predicted_category = class_names[index]
+    cleaned_text = " ".join(
+        clean_text(str(ticket_text))
+    )
 
-    print("\nCustomer Ticket:", ticket)
+    embedding = embedding_model.encode(
+        [cleaned_text],
+        convert_to_numpy=True
+    )
 
-    print("Predicted Category:", predicted_category)
+    ticket_tensor = torch.tensor(
+        embedding,
+        dtype=torch.float32
+    ).to(device)
 
-    print("Confidence:", round(float(confidence), 4))
+    with torch.no_grad():
+
+        outputs = model(ticket_tensor)
+
+        probabilities = torch.softmax(
+            outputs,
+            dim=1
+        )
+
+        predicted_index = torch.argmax(
+            probabilities,
+            dim=1
+        ).item()
+
+        confidence = probabilities.max(
+            dim=1
+        ).values.item()
+
+    predicted_category = class_names[predicted_index]
+
+    return {
+        "category": predicted_category,
+        "confidence": round(float(confidence), 4)
+    }
+
+
+# ==========================================
+# STEP 5: TEST THE FUNCTION
+# ==========================================
+
+if __name__ == "__main__":
+
+    new_tickets = [
+        "My refund has not arrived in my bank account.",
+        "My food arrived cold and the taste was terrible.",
+        "My delivery is running two hours late.",
+        "I was charged twice for the same order.",
+        "I cannot log into my Swiggy account.",
+        "I ordered chicken but received paneer instead."
+    ]
+
+    print("\n========== TICKET PREDICTIONS ==========")
+
+    for ticket in new_tickets:
+
+        prediction = predict_ticket_category(ticket)
+
+        print("\nCustomer Ticket:", ticket)
+        print("Predicted Category:", prediction["category"])
+        print("Confidence:", prediction["confidence"])
