@@ -80,35 +80,8 @@ The system consists of six major components.
          /predict-risk    /triage         /ask
 ```
 
-## 5. Application Demonstrations
 
-The following demonstrations illustrate the core capabilities of the Swiggy Care Copilot system.
-
-### 5.1 Order Lookup
-
-Retrieves customer order information, including delivery details, order value, delivery time and customer attributes.
-
-![Order Lookup](assets/screenshots/order_lookup.png)
-
-### 5.2 Refund Risk Prediction
-
-Predicts the probability of a refund request using the trained machine learning model and assigns a risk category.
-
-![Refund Risk Prediction](assets/screenshots/refund_prediction.png)
-
-### 5.3 Customer Ticket Classification
-
-Automatically categorizes customer complaints using the trained NLP classification model.
-
-![Ticket Classification](assets/screenshots/ticket_classification.png)
-
-### 5.4 Policy-Based Question Answering
-
-Retrieves relevant customer-care policies and generates answers grounded in the retrieved policy information.
-
-![Policy Answering](assets/screenshots/policy_answer.png)
-
-## 6. Project Structure
+## 5. Project Structure
 
 ```text
 Swiggy-Care-Copilot/
@@ -169,7 +142,7 @@ Swiggy-Care-Copilot/
 
 Additional scripts and generated files may exist in the repository.
 
-## 7. Results Summary
+## 6. Results Summary
 
 ### Part A: Data Audit and Customer Segmentation
 
@@ -537,7 +510,7 @@ The actual API response also includes the full tool result in the trace.
 
 Detailed request/response pairs and response times: `docs/api_log.md`.
 
-## 8. Prediction Performance Benchmarks
+## 7. Prediction Performance Benchmarks
 
 The refund prediction module supports both real-time single-order prediction and batch prediction.
 
@@ -578,7 +551,7 @@ The first 20 orders were checked in memory before writing the output CSV. Predic
 - Real-time predictions are useful during an active customer-support conversation.
 - Batch prediction is more suitable for scheduled reporting and offline analysis.
 
-## 9. Installation and Setup
+## 8. Installation and Setup
 
 ### Prerequisites
 
@@ -630,7 +603,7 @@ python -c "import xgboost; print(xgboost.__version__)"
 
 Make sure VS Code is using the `swiggy_care_copilot` Conda interpreter.
 
-## 10. Running the Project
+## 9. Running the Project
 
 Run commands from the project root directory.
 
@@ -729,7 +702,7 @@ Example request:
 }
 ```
 
-## 11. Model Card
+## 10. Model Card
 
 ### Model Name
 
@@ -789,7 +762,7 @@ Refund-risk predictions must be treated as decision-support information.
 
 A human customer-care agent should review relevant order details, customer complaints and applicable policies before making a refund-related decision.
 
-## 12. Monitoring and Retraining Strategy
+## 11. Monitoring and Retraining Strategy
 
 The following are proposed monitoring signals and operational triggers. They are not claims that these conditions have already occurred.
 
@@ -814,7 +787,7 @@ Monitoring should also include:
 
 Retraining should only be performed after checking data quality, evaluating the new model and comparing it against the existing version.
 
-## 13. Versioning: Git and DVC
+## 12. Versioning: Git and DVC
 
 ### Git Versioning
 
@@ -858,7 +831,7 @@ Reproducing a particular model requires information about:
 
 Therefore, source-code versioning alone is insufficient to guarantee reproduction of a previously trained model. Data and model artifacts must also be preserved and versioned.
 
-## 14. Responsible AI Checklist
+## 13. Responsible AI Checklist
 
 | Responsible AI Item | Status | Evidence / Reason |
 |---|---|---|
@@ -871,7 +844,7 @@ Therefore, source-code versioning alone is insufficient to guarantee reproductio
 | Human Oversight | Partially met | Refund-risk estimates are intended to support human review, not replace customer-care decisions. |
 | Continuous Monitoring | Not yet implemented | Monitoring signals and proposed triggers are documented for future operational use. |
 
-## 15. Limitations and Future Improvements
+## 14. Limitations and Future Improvements
 
 The current system is an educational prototype and has several limitations.
 
@@ -888,7 +861,7 @@ Potential future improvements include:
 9. Add authentication and production-grade API security before any real deployment.
 10. Introduce more comprehensive integration and load testing.
 
-## 16. Documentation
+## 15. Documentation
 
 Detailed implementation and evaluation reports are available in the `docs/` directory.
 
@@ -902,7 +875,7 @@ Detailed implementation and evaluation reports are available in the `docs/` dire
 | `agent_report.md` | Tool-using agent and conversation memory |
 | `api_log.md` | API request/response testing and timings |
 
-## 17. Conclusion
+## 16. Conclusion
 
 Swiggy Care Copilot demonstrates how multiple machine-learning and NLP components can be integrated into a customer-care assistance system.
 
