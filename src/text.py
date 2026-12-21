@@ -71,3 +71,17 @@ if __name__ == "__main__":
 
     print("\nPreprocessed Text:")
     print(" ".join(processed))
+
+def classify_ticket(text):
+    """
+    Classify a customer support ticket.
+
+    Returns:
+        tuple: (predicted_category, confidence)
+    """
+
+    from predict_text import predict_ticket_category
+
+    result = predict_ticket_category(text)
+
+    return result["category"], result["confidence"]

@@ -1,0 +1,16 @@
+﻿# Python cache files
+__pycache__/
+*.py[cod]
+
+# Virtual environments
+.venv/
+venv/
+
+# VS Code local settings
+.vscode/
+
+# Temporary agent session memory
+data/processed/memory/
+
+# Backup files
+README_backup.md
